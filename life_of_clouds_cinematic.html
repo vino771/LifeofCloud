@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life of Clouds</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto;font-size:16px}
+body{background:#0a0e1a;overflow-x:hidden;cursor:none}
+
+.cursor{position:fixed;width:12px;height:12px;background:rgba(120,200,255,0.8);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;mix-blend-mode:screen}
+.cursor-trail{position:fixed;width:32px;height:32px;border:1px solid rgba(120,200,255,0.3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left 0.12s ease,top 0.12s ease}
+
+.scene{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+
+/* SCENE 1 - SKY INTRO */
+#scene1{
+  background:linear-gradient(180deg,#0d1b3e 0%,#1a3a6e 20%,#2e5f9e 45%,#7ec8e3 70%,#b8e4f7 90%,#e8f4fd 100%);
+  min-height:120vh;
+}
+
+/* SCENE 2 - EVAPORATION */
+#scene2{
+  background:linear-gradient(180deg,#1a2a4a 0%,#2a4a8a 30%,#4a7fb8 60%,#88b8d8 80%,#c8dce8 100%);
+  min-height:100vh;
+}
+
+/* SCENE 3 - CONDENSATION */
+#scene3{
+  background:linear-gradient(180deg,#0a1628 0%,#152440 30%,#223860 60%,#8090b0 90%,#b0bed0 100%);
+  min-height:100vh;
+}
+
+/* SCENE 4 - MOVEMENT */
+#scene4{
+  background:linear-gradient(180deg,#050814 0%,#0e1830 30%,#162540 60%,#3a5575 90%);
+  min-height:120vh;
+}
+
+/* SCENE 5 - STORM */
+#scene5{
+  background:linear-gradient(180deg,#06080f 0%,#0e1020 40%,#1a1428 80%,#0c0e18 100%);
+  min-height:100vh;
+}
+
+/* SCENE 6 - RAINFALL */
+#scene6{
+  background:linear-gradient(180deg,#080c18 0%,#101828 30%,#182038 60%,#202838 90%,#1c2030 100%);
+  min-height:100vh;
+}
+
+/* SCENE 7 - REBIRTH */
+#scene7{
+  background:linear-gradient(180deg,#1a0e28 0%,#3a2858 20%,#7a4880 40%,#c87850 60%,#e8a860 80%,#f8d080 100%);
+  min-height:100vh;
+}
+
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+
+.scene-content{position:relative;z-index:10;text-align:center;padding:2rem}
+
+.scene-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.8rem;
+  font-weight:300;
+  letter-spacing:0.4em;
+  text-transform:uppercase;
+  color:rgba(180,220,255,0.6);
+  margin-bottom:1.5rem;
+  opacity:0;
+  transform:translateY(20px);
+  transition:all 0.8s ease;
+}
+.scene-label.visible{opacity:1;transform:translateY(0)}
+
+.scene-title{
+  font-family:'Cinzel',serif;
+  font-weight:900;
+  font-size:clamp(3rem,8vw,8rem);
+  line-height:1;
+  letter-spacing:-0.02em;
+  opacity:0;
+  transform:translateY(40px);
+  transition:all 1s ease 0.2s;
+}
+.scene-title.visible{opacity:1;transform:translateY(0)}
+
+.scene-subtitle{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.8rem);
+  font-weight:300;
+  opacity:0;
+  transform:translateY(20px);
+  transition:all 0.8s ease 0.4s;
+  max-width:600px;
+  margin:0 auto;
+  line-height:1.6;
+}
+.scene-subtitle.visible{opacity:1;transform:translateY(0)}
+
+/* HERO TITLE */
+.hero-title{
+  font-family:'Cinzel',serif;
+  font-weight:900;
+  font-size:clamp(3.5rem,10vw,11rem);
+  line-height:0.9;
+  letter-spacing:-0.03em;
+  background:linear-gradient(135deg,#ffffff 0%,#b8e4f7 30%,#7ec8e3 50%,#ffffff 70%,#ffe8a8 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  position:relative;
+  animation:heroFloat 6s ease-in-out infinite;
+  text-shadow:none;
+}
+@keyframes heroFloat{
+  0%,100%{transform:translateY(0) rotate(-0.5deg)}
+  50%{transform:translateY(-12px) rotate(0.5deg)}
+}
+
+.hero-of{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-weight:300;
+  font-size:clamp(1.5rem,4vw,4rem);
+  color:rgba(200,230,255,0.7);
+  display:block;
+  letter-spacing:0.3em;
+  margin-bottom:0.5rem;
+}
+
+.hero-subtitle{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.6rem);
+  color:rgba(180,220,255,0.6);
+  margin-top:2rem;
+  letter-spacing:0.15em;
+  animation:fadeInUp 2s ease 0.5s both;
+}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+.scroll-hint{
+  position:absolute;
+  bottom:2rem;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:20;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0.5rem;
+  opacity:0.6;
+  animation:fadeInUp 2s ease 1.5s both;
+}
+.scroll-hint span{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.75rem;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:rgba(180,220,255,0.8);
+}
+.scroll-line{
+  width:1px;
+  height:50px;
+  background:linear-gradient(to bottom,rgba(120,200,255,0.8),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(0.6);opacity:0.4}}
+
+/* CLOUDS CSS */
+.cloud-layer{
+  position:absolute;
+  width:100%;
+  height:100%;
+  top:0;left:0;
+  pointer-events:none;
+}
+
+.cloud{
+  position:absolute;
+  background:rgba(255,255,255,0.85);
+  border-radius:50%;
+  box-shadow:0 0 40px rgba(255,255,255,0.4),0 0 80px rgba(180,210,255,0.2);
+}
+
+.bird{
+  position:absolute;
+  width:20px;height:8px;
+  border-top:2px solid rgba(100,150,200,0.7);
+  border-radius:50% 50% 0 0;
+}
+.bird::before{
+  content:'';position:absolute;
+  width:10px;height:4px;
+  border-top:2px solid rgba(100,150,200,0.7);
+  border-radius:50% 50% 0 0;
+  right:-11px;top:0;
+}
+
+/* PARTICLES */
+.particle-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* STORM effects */
+.lightning{
+  position:absolute;
+  width:3px;
+  top:0;
+  background:linear-gradient(to bottom,transparent,rgba(200,220,255,0.9),rgba(255,255,255,1),transparent);
+  animation:none;
+  z-index:8;
+  filter:blur(2px);
+  opacity:0;
+}
+
+/* NAV */
+.nav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:100;
+  padding:1.5rem 3rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  mix-blend-mode:screen;
+}
+.nav-logo{
+  font-family:'Cinzel',serif;
+  font-size:1rem;
+  font-weight:400;
+  letter-spacing:0.2em;
+  color:rgba(180,220,255,0.8);
+  text-decoration:none;
+}
+.nav-chapters{
+  display:flex;
+  gap:2rem;
+  list-style:none;
+}
+.nav-chapters li{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.8rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:rgba(180,220,255,0.5);
+  cursor:pointer;
+  transition:color 0.3s,opacity 0.3s;
+}
+.nav-chapters li:hover,.nav-chapters li.active{color:rgba(200,240,255,0.9);opacity:1}
+
+/* CHAPTER PROGRESS */
+.progress-bar{
+  position:fixed;
+  left:2rem;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+}
+.progress-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:rgba(180,220,255,0.3);
+  transition:all 0.4s ease;
+  cursor:pointer;
+  position:relative;
+}
+.progress-dot.active{
+  background:rgba(120,200,255,0.9);
+  box-shadow:0 0 10px rgba(120,200,255,0.6);
+  transform:scale(1.5);
+}
+
+/* SCENE SPECIFIC STYLES */
+.storm-title{
+  background:linear-gradient(135deg,#8090c0 0%,#c0b0e0 40%,#ffffff 60%,#8090c0 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.rebirth-title{
+  background:linear-gradient(135deg,#ffa050 0%,#ffd080 40%,#ffffff 60%,#ffb060 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.rain-title{
+  background:linear-gradient(135deg,#6080b0 0%,#90b8d8 40%,#c0d8e8 60%,#6080b0 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* DIVIDER */
+.chapter-divider{
+  position:absolute;
+  bottom:-1px;left:0;right:0;
+  height:120px;
+  pointer-events:none;
+  z-index:9;
+}
+
+/* SUN RAYS */
+.sun-rays{
+  position:absolute;
+  width:300px;height:300px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,220,100,0.4) 0%,rgba(255,180,60,0.15) 40%,transparent 70%);
+  animation:sunPulse 4s ease-in-out infinite;
+}
+@keyframes sunPulse{0%,100%{transform:scale(1);opacity:0.8}50%{transform:scale(1.1);opacity:1}}
+
+.sun-ray-lines{
+  position:absolute;
+  width:500px;height:500px;
+  background:conic-gradient(
+    rgba(255,220,100,0.06) 0deg,transparent 8deg,
+    rgba(255,220,100,0.04) 12deg,transparent 20deg,
+    rgba(255,220,100,0.06) 25deg,transparent 33deg,
+    rgba(255,220,100,0.03) 40deg,transparent 48deg,
+    rgba(255,220,100,0.05) 52deg,transparent 60deg,
+    rgba(255,220,100,0.04) 65deg,transparent 73deg,
+    rgba(255,220,100,0.06) 78deg,transparent 86deg,
+    rgba(255,220,100,0.03) 92deg,transparent 100deg,
+    rgba(255,220,100,0.05) 104deg,transparent 112deg,
+    rgba(255,220,100,0.04) 116deg,transparent 124deg,
+    rgba(255,220,100,0.06) 128deg,transparent 136deg,
+    rgba(255,220,100,0.03) 140deg,transparent 148deg,
+    rgba(255,220,100,0.05) 152deg,transparent 160deg,
+    rgba(255,220,100,0.04) 164deg,transparent 172deg,
+    rgba(255,220,100,0.06) 178deg,transparent 186deg,
+    rgba(255,220,100,0.03) 190deg,transparent 198deg,
+    rgba(255,220,100,0.05) 202deg,transparent 210deg
+  );
+  border-radius:50%;
+  animation:sunRotate 20s linear infinite;
+}
+@keyframes sunRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.vapor-particle{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255,255,255,0.6);
+  animation:vaporRise linear infinite;
+}
+@keyframes vaporRise{
+  0%{transform:translateY(0) scale(0.5);opacity:0.7}
+  100%{transform:translateY(-200px) scale(2);opacity:0}
+}
+
+/* ATMOSPHERIC GLOW */
+.atmos-glow{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(100,160,255,0.2) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* FINAL CTA */
+.cta-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2rem;
+  margin-top:3rem;
+}
+.cta-btn{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:rgba(255,200,100,0.9);
+  border:1px solid rgba(255,200,100,0.4);
+  padding:1rem 3rem;
+  cursor:pointer;
+  background:transparent;
+  transition:all 0.4s ease;
+  animation:borderPulse 3s ease-in-out infinite;
+}
+@keyframes borderPulse{0%,100%{box-shadow:0 0 10px rgba(255,200,100,0.2)}50%{box-shadow:0 0 30px rgba(255,200,100,0.4),inset 0 0 20px rgba(255,200,100,0.1)}}
+.cta-btn:hover{background:rgba(255,200,100,0.1);box-shadow:0 0 40px rgba(255,200,100,0.3)}
+
+/* CHAPTER LABEL TOP */
+.ch-num{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-style:italic;
+  font-size:6rem;
+  position:absolute;
+  top:3rem;
+  right:5%;
+  color:rgba(255,255,255,0.05);
+  pointer-events:none;
+  letter-spacing:-0.05em;
+  z-index:5;
+}
+
+/* WATER RIPPLES */
+.ripple{
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(100,180,255,0.3);
+  animation:rippleOut linear infinite;
+  pointer-events:none;
+}
+@keyframes rippleOut{
+  0%{transform:scale(0.2);opacity:0.8}
+  100%{transform:scale(3);opacity:0}
+}
+
+.fog-layer{
+  position:absolute;
+  width:200%;
+  height:200px;
+  background:linear-gradient(to right,transparent,rgba(200,220,240,0.15),rgba(200,220,240,0.2),rgba(200,220,240,0.15),transparent);
+  animation:fogDrift linear infinite;
+  pointer-events:none;
+}
+@keyframes fogDrift{0%{transform:translateX(-50%)}100%{transform:translateX(0%)}}
+
+.hero-eye{
+  width:100%;
+  height:100%;
+  position:absolute;
+  top:0;left:0;
+  overflow:hidden;
+}
+.parallax-bg{
+  position:absolute;
+  inset:0;
+  transform-origin:center center;
+}
+
+/* ANIME CHAR */
+.anime-char{
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:clamp(180px,30vw,320px);
+  opacity:0.95;
+  z-index:8;
+  animation:charFloat 6s ease-in-out infinite;
+  filter:drop-shadow(0 20px 40px rgba(150,100,200,0.5));
+}
+@keyframes charFloat{
+  0%,100%{transform:translateX(-50%) translateY(0)}
+  50%{transform:translateX(-50%) translateY(-10px)}
+}
+
+.glass-card{
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px;
+  padding:2rem 3rem;
+  position:relative;
+  overflow:hidden;
+}
+.glass-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,0.3),transparent);
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<nav class="nav">
+  <a class="nav-logo">LC ✦</a>
+  <ul class="nav-chapters">
+    <li class="active" onclick="scrollToScene(0)">Sky</li>
+    <li onclick="scrollToScene(1)">Evaporation</li>
+    <li onclick="scrollToScene(2)">Condensation</li>
+    <li onclick="scrollToScene(3)">Movement</li>
+    <li onclick="scrollToScene(4)">Storm</li>
+    <li onclick="scrollToScene(5)">Rain</li>
+    <li onclick="scrollToScene(6)">Rebirth</li>
+  </ul>
+</nav>
+
+<div class="progress-bar" id="progressBar">
+  <div class="progress-dot active" onclick="scrollToScene(0)"></div>
+  <div class="progress-dot" onclick="scrollToScene(1)"></div>
+  <div class="progress-dot" onclick="scrollToScene(2)"></div>
+  <div class="progress-dot" onclick="scrollToScene(3)"></div>
+  <div class="progress-dot" onclick="scrollToScene(4)"></div>
+  <div class="progress-dot" onclick="scrollToScene(5)"></div>
+  <div class="progress-dot" onclick="scrollToScene(6)"></div>
+</div>
+
+<!-- SCENE 1: SKY INTRO -->
+<section class="scene" id="scene1">
+  <div class="hero-eye">
+    <div class="parallax-bg" id="skyBg1"></div>
+    <!-- Sun -->
+    <div class="sun-rays" style="top:15%;left:55%;transform:translate(-50%,-50%)"></div>
+    <div class="sun-ray-lines" style="position:absolute;top:calc(15% - 250px);left:calc(55% - 250px)"></div>
+    <!-- Cloud layers generated by JS -->
+    <div id="clouds1" class="cloud-layer"></div>
+    <div id="clouds2" class="cloud-layer" style="opacity:0.7"></div>
+    <canvas class="particle-canvas" id="heroParticles"></canvas>
+  </div>
+
+  <div class="scene-content">
+    <div style="margin-bottom:1.5rem">
+      <span class="hero-of">the</span>
+      <h1 class="hero-title">Life of<br>Clouds</h1>
+    </div>
+    <p class="hero-subtitle">An animated journey through the sky</p>
+  </div>
+
+  <img class="anime-char" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiPjwvc3ZnPg==" alt="" id="animeCharImg" style="display:none">
+
+  <div class="scroll-hint">
+    <span>Scroll to journey</span>
+    <div class="scroll-line"></div>
+  </div>
+
+  <svg class="chapter-divider" preserveAspectRatio="none" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,60 C360,120 1080,0 1440,60 L1440,120 L0,120 Z" fill="#1a2a4a" opacity="0.8"/>
+  </svg>
+</section>
+
+<!-- SCENE 2: EVAPORATION -->
+<section class="scene" id="scene2" style="padding-top:80px">
+  <div class="ch-num">02</div>
+  <canvas class="particle-canvas" id="evapCanvas"></canvas>
+  <div class="fog-layer" style="bottom:40%;animation-duration:18s"></div>
+  <div class="fog-layer" style="bottom:50%;opacity:0.5;animation-duration:25s;animation-direction:reverse"></div>
+
+  <!-- Water ripples -->
+  <div style="position:absolute;bottom:15%;left:30%;pointer-events:none">
+    <div class="ripple" style="width:60px;height:20px;animation-duration:3s;animation-delay:0s"></div>
+    <div class="ripple" style="width:60px;height:20px;animation-duration:3s;animation-delay:1s"></div>
+    <div class="ripple" style="width:60px;height:20px;animation-duration:3s;animation-delay:2s"></div>
+  </div>
+  <div style="position:absolute;bottom:12%;left:65%;pointer-events:none">
+    <div class="ripple" style="width:80px;height:25px;animation-duration:4s;animation-delay:0.5s"></div>
+    <div class="ripple" style="width:80px;height:25px;animation-duration:4s;animation-delay:2s"></div>
+  </div>
+
+  <div class="scene-content">
+    <div class="glass-card" style="max-width:700px">
+      <div class="scene-label" id="lbl2">Chapter I</div>
+      <h2 class="scene-title" id="ttl2" style="background:linear-gradient(135deg,#88ccf8,#b8e4f7,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Evaporation</h2>
+      <p class="scene-subtitle" id="sub2" style="color:rgba(160,210,255,0.8);margin-top:1rem">The sun's warmth kisses the water's surface,<br>lifting invisible threads of vapor into the air.</p>
+    </div>
+  </div>
+
+  <svg class="chapter-divider" preserveAspectRatio="none" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,80 Q360,20 720,80 Q1080,140 1440,80 L1440,120 L0,120 Z" fill="#223860" opacity="0.9"/>
+  </svg>
+</section>
+
+<!-- SCENE 3: CONDENSATION -->
+<section class="scene" id="scene3">
+  <div class="ch-num">03</div>
+  <div id="condCloud1" class="cloud-layer"></div>
+  <canvas class="particle-canvas" id="condCanvas"></canvas>
+  <div class="atmos-glow" style="width:600px;height:400px;top:10%;left:20%;background:radial-gradient(circle,rgba(100,130,200,0.15) 0%,transparent 70%)"></div>
+
+  <div class="scene-content">
+    <div class="glass-card" style="max-width:700px">
+      <div class="scene-label" id="lbl3">Chapter II</div>
+      <h2 class="scene-title" id="ttl3" style="background:linear-gradient(135deg,#a0b8d8,#d0e0f0,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Condensation</h2>
+      <p class="scene-subtitle" id="sub3" style="color:rgba(160,190,230,0.8);margin-top:1rem">Vapor cools and gathers into form —<br>the first breath of a cloud being born.</p>
+    </div>
+  </div>
+
+  <svg class="chapter-divider" preserveAspectRatio="none" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,40 C480,100 960,0 1440,60 L1440,120 L0,120 Z" fill="#162540" opacity="0.9"/>
+  </svg>
+</section>
+
+<!-- SCENE 4: MOVEMENT -->
+<section class="scene" id="scene4">
+  <div class="ch-num">04</div>
+  <div id="moveClouds" class="cloud-layer"></div>
+  <canvas class="particle-canvas" id="moveCanvas"></canvas>
+  <div class="fog-layer" style="top:30%;height:300px;animation-duration:30s;background:linear-gradient(to right,transparent,rgba(100,130,180,0.08),rgba(120,150,200,0.12),transparent)"></div>
+
+  <div class="scene-content">
+    <div class="glass-card" style="max-width:700px">
+      <div class="scene-label" id="lbl4">Chapter III</div>
+      <h2 class="scene-title" id="ttl4" style="background:linear-gradient(135deg,#5080b0,#90b8e0,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Movement</h2>
+      <p class="scene-subtitle" id="sub4" style="color:rgba(140,180,220,0.8);margin-top:1rem">Carried by invisible winds across the sky,<br>clouds drift like thoughts — purposeful and free.</p>
+    </div>
+  </div>
+
+  <svg class="chapter-divider" preserveAspectRatio="none" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,90 Q720,30 1440,90 L1440,120 L0,120 Z" fill="#0c0e18" opacity="0.95"/>
+  </svg>
+</section>
+
+<!-- SCENE 5: STORM -->
+<section class="scene" id="scene5">
+  <div class="ch-num" style="color:rgba(180,160,220,0.08)">05</div>
+  <canvas class="particle-canvas" id="stormCanvas"></canvas>
+  <div id="lightningContainer" style="position:absolute;inset:0;z-index:6;pointer-events:none"></div>
+  <div class="fog-layer" style="top:20%;height:400px;background:linear-gradient(to right,transparent,rgba(60,40,100,0.2),rgba(80,60,120,0.25),transparent);animation-duration:12s"></div>
+
+  <div class="scene-content">
+    <div class="glass-card" style="max-width:700px;border-color:rgba(150,130,200,0.2)">
+      <div class="scene-label" id="lbl5" style="color:rgba(180,160,220,0.7)">Chapter IV</div>
+      <h2 class="scene-title storm-title" id="ttl5">The Storm</h2>
+      <p class="scene-subtitle" id="sub5" style="color:rgba(160,150,200,0.8);margin-top:1rem">Darkness gathers. Energy builds.<br>The sky breaks open in magnificent fury.</p>
+    </div>
+  </div>
+
+  <svg class="chapter-divider" preserveAspectRatio="none" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,50 C240,100 480,20 720,70 C960,120 1200,30 1440,80 L1440,120 L0,120 Z" fill="#101828" opacity="0.95"/>
+  </svg>
+</section>
+
+<!-- SCENE 6: RAINFALL -->
+<section class="scene" id="scene6">
+  <div class="ch-num" style="color:rgba(100,140,180,0.08)">06</div>
+  <canvas class="particle-canvas" id="rainCanvas"></canvas>
+
+  <div class="scene-content">
+    <div class="glass-card" style="max-width:700px;border-color:rgba(100,150,200,0.2)">
+      <div class="scene-label" id="lbl6" style="color:rgba(140,180,220,0.7)">Chapter V</div>
+      <h2 class="scene-title rain-title" id="ttl6">Rainfall</h2>
+      <p class="scene-subtitle" id="sub6" style="color:rgba(140,180,220,0.8);margin-top:1rem">Each drop carries the memory of the ocean,<br>returning home in a gentle, relentless prayer.</p>
+    </div>
+  </div>
+
+  <svg class="chapter-divider" preserveAspectRatio="none" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,60 C480,120 960,0 1440,60 L1440,120 L0,120 Z" fill="#200c30" opacity="0.9"/>
+  </svg>
+</section>
+
+<!-- SCENE 7: REBIRTH -->
+<section class="scene" id="scene7">
+  <div class="ch-num" style="color:rgba(255,180,80,0.08)">07</div>
+  <div id="rebirthClouds" class="cloud-layer"></div>
+  <canvas class="particle-canvas" id="rebirthCanvas"></canvas>
+  <div class="sun-rays" style="bottom:20%;left:45%;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,200,80,0.5) 0%,rgba(255,150,50,0.2) 40%,transparent 70%)"></div>
+  <div class="sun-ray-lines" style="position:absolute;bottom:calc(20% - 250px);left:calc(45% - 250px);background:conic-gradient(rgba(255,180,60,0.06) 0deg,transparent 8deg,rgba(255,180,60,0.04) 12deg,transparent 20deg,rgba(255,180,60,0.06) 25deg,transparent 33deg,rgba(255,180,60,0.03) 40deg,transparent 48deg,rgba(255,180,60,0.05) 52deg,transparent 60deg,rgba(255,180,60,0.04) 65deg,transparent 73deg,rgba(255,180,60,0.06) 78deg,transparent 86deg,rgba(255,180,60,0.03) 92deg,transparent 100deg,rgba(255,180,60,0.05) 104deg,transparent 112deg,rgba(255,180,60,0.04) 116deg,transparent 124deg,rgba(255,180,60,0.06) 128deg,transparent 136deg)"></div>
+
+  <div class="scene-content">
+    <div class="glass-card" style="max-width:700px;border-color:rgba(255,180,80,0.2)">
+      <div class="scene-label" id="lbl7" style="color:rgba(255,180,80,0.8)">Chapter VI</div>
+      <h2 class="scene-title rebirth-title" id="ttl7">Rebirth</h2>
+      <p class="scene-subtitle" id="sub7" style="color:rgba(255,200,120,0.8);margin-top:1rem">The sky clears. Light returns.<br>And somewhere, a new cloud begins its journey.</p>
+    </div>
+
+    <div class="cta-wrap">
+      <button class="cta-btn" onclick="scrollToScene(0)">✦ Begin Again ✦</button>
+      <p style="font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(255,200,120,0.5);font-size:0.9rem;letter-spacing:0.2em">The cycle is eternal</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const scenes=[
+  document.getElementById('scene1'),
+  document.getElementById('scene2'),
+  document.getElementById('scene3'),
+  document.getElementById('scene4'),
+  document.getElementById('scene5'),
+  document.getElementById('scene6'),
+  document.getElementById('scene7')
+];
+
+function scrollToScene(i){scenes[i].scrollIntoView({behavior:'smooth'})}
+
+// CURSOR
+const cur=document.getElementById('cursor');
+const trail=document.getElementById('cursorTrail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+function animTrail(){
+  tx+=(mx-tx)*0.15;ty+=(my-ty)*0.15;
+  trail.style.left=tx+'px';trail.style.top=ty+'px';
+  requestAnimationFrame(animTrail);
+}animTrail();
+
+// CLOUD BUILDER
+function makeCloud(container,x,y,w,h,blur,opacity,animDur,animDelay){
+  const c=document.createElement('div');
+  c.className='cloud';
+  c.style.cssText=`left:${x}%;top:${y}%;width:${w}px;height:${h*0.4}px;filter:blur(${blur}px);opacity:${opacity};animation:cloudDrift${Math.random()>0.5?'A':'B'} ${animDur}s ease-in-out ${animDelay}s infinite`;
+  // Add puffs
+  const parts=3+Math.floor(Math.random()*3);
+  for(let i=0;i<parts;i++){
+    const p=document.createElement('div');
+    const pw=h*0.6+Math.random()*h*0.4;
+    p.style.cssText=`position:absolute;background:inherit;border-radius:50%;width:${pw}px;height:${pw}px;left:${i*(w/(parts+1))-pw/2}px;top:${-pw/3}px;box-shadow:inherit`;
+    c.appendChild(p);
+  }
+  container.appendChild(c);
+}
+
+// Add cloud drift animations to head
+const styleEl=document.createElement('style');
+styleEl.textContent=`
+@keyframes cloudDriftA{0%,100%{transform:translateX(0)}50%{transform:translateX(30px)}}
+@keyframes cloudDriftB{0%,100%{transform:translateX(0)}50%{transform:translateX(-25px)}}
+`;
+document.head.appendChild(styleEl);
+
+// Build scene clouds
+const c1=document.getElementById('clouds1');
+[[5,20,280,80,8,0.9,8,0],[30,35,200,60,5,0.85,10,1],[60,15,320,90,10,0.95,7,0.5],[80,30,180,55,6,0.8,9,2],[15,50,150,45,4,0.7,12,1.5],[-5,25,240,70,7,0.85,8,0.8]].forEach(a=>makeCloud(c1,...a));
+
+const c2=document.getElementById('clouds2');
+[[10,60,400,120,15,0.6,14,0],[45,55,350,100,12,0.55,11,2],[75,65,300,90,10,0.5,16,1]].forEach(a=>makeCloud(c2,...a));
+
+const cc1=document.getElementById('condCloud1');
+[[5,10,350,120,20,0.5,15,0],[25,5,400,130,25,0.45,18,2],[55,15,300,100,18,0.4,13,1],[75,8,350,110,22,0.5,16,0.5]].forEach(a=>makeCloud(cc1,...a));
+
+const mc=document.getElementById('moveClouds');
+[[-10,20,500,140,25,0.35,20,0],[20,10,400,120,20,0.3,25,3],[60,25,450,130,22,0.35,18,1],[85,15,380,110,18,0.3,22,2]].forEach(a=>makeCloud(mc,...a));
+
+const rc=document.getElementById('rebirthClouds');
+[[5,15,300,90,15,0.7,10,0],[35,10,250,75,12,0.65,12,1.5],[65,20,280,85,14,0.7,9,0.8],[85,12,220,65,10,0.6,11,2]].forEach(a=>makeCloud(rc,...a));
+
+// BIRDS (scene 1)
+for(let i=0;i<8;i++){
+  const b=document.createElement('div');
+  b.className='bird';
+  const y=15+Math.random()*25;
+  const x=Math.random()*80;
+  const spd=15+Math.random()*20;
+  b.style.cssText=`top:${y}%;left:${x}%;animation:birdFly ${spd}s linear ${Math.random()*10}s infinite`;
+  document.getElementById('scene1').appendChild(b);
+}
+const bStyle=document.createElement('style');
+bStyle.textContent='@keyframes birdFly{0%{transform:translateX(-200px) translateY(0)}50%{transform:translateX(50vw) translateY(-30px)}100%{transform:translateX(120vw) translateY(10px)}}';
+document.head.appendChild(bStyle);
+
+// CANVAS PARTICLE SYSTEMS
+function initHeroParticles(){
+  const canvas=document.getElementById('heroParticles');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();
+  window.addEventListener('resize',resize);
+  for(let i=0;i<80;i++){
+    particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+0.5,vx:(Math.random()-0.5)*0.3,vy:-Math.random()*0.5-0.1,life:Math.random(),maxLife:0.4+Math.random()*0.6,col:`hsla(${200+Math.random()*40},80%,90%,`});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.life+=0.003;if(p.life>p.maxLife){p.life=0;p.x=Math.random()*W;p.y=H*0.6+Math.random()*H*0.4}
+      p.x+=p.vx;p.y+=p.vy;
+      const a=Math.sin(p.life/p.maxLife*Math.PI)*0.6;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.col+a+')';ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+function initEvapParticles(){
+  const canvas=document.getElementById('evapCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++){
+    particles.push({x:W*0.2+Math.random()*W*0.6,y:H*0.6+Math.random()*H*0.3,r:Math.random()*4+1,vy:-Math.random()*1.5-0.5,vx:(Math.random()-0.5)*0.5,life:Math.random(),alpha:0});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx;p.life+=0.008;p.r+=0.02;
+      if(p.y<H*0.1||p.r>12){p.y=H*0.6+Math.random()*H*0.3;p.x=W*0.2+Math.random()*W*0.6;p.r=Math.random()*4+1;p.life=0;p.vy=-Math.random()*1.5-0.5}
+      const a=Math.sin(p.life*Math.PI)*0.5;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,220,255,${a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+function initCondParticles(){
+  const canvas=document.getElementById('condCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<100;i++){
+    particles.push({x:Math.random()*W,y:Math.random()*H*0.6,r:Math.random()*3+0.5,vx:(Math.random()-0.5)*0.2,vy:(Math.random()-0.5)*0.2,life:Math.random()*Math.PI*2});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.life+=0.015;p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H*0.6;if(p.y>H*0.6)p.y=0;
+      const a=Math.abs(Math.sin(p.life))*0.4;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(160,190,230,${a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+function initStormParticles(){
+  const canvas=document.getElementById('stormCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<200;i++){
+    particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*4,vy:Math.random()*3+1,r:Math.random()*1.5+0.3,life:Math.random()});
+  }
+  let lightTimer=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    lightTimer++;
+    if(lightTimer>80&&Math.random()<0.05){
+      lightTimer=0;
+      const lx=W*0.2+Math.random()*W*0.6;
+      ctx.strokeStyle='rgba(200,210,255,0.7)';
+      ctx.lineWidth=2;
+      ctx.shadowColor='rgba(200,220,255,0.9)';
+      ctx.shadowBlur=20;
+      ctx.beginPath();
+      ctx.moveTo(lx,0);
+      const segs=3+Math.floor(Math.random()*4);
+      let cy=0;
+      for(let s=0;s<segs;s++){cy+=H/segs*0.8;const nx=lx+(Math.random()-0.5)*80;ctx.lineTo(nx,cy);}
+      ctx.stroke();
+      ctx.shadowBlur=0;
+    }
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.y>H){p.y=0;p.x=Math.random()*W}
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,170,220,0.4)`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+function initRainParticles(){
+  const canvas=document.getElementById('rainCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,drops=[],ripples=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<300;i++){
+    drops.push({x:Math.random()*W,y:Math.random()*H,len:8+Math.random()*12,speed:8+Math.random()*6,alpha:0.3+Math.random()*0.4});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    drops.forEach(d=>{
+      d.y+=d.speed;
+      if(d.y>H){
+        d.y=-d.len;d.x=Math.random()*W;
+        if(Math.random()<0.3)ripples.push({x:d.x,y:H*0.7+Math.random()*H*0.3,r:0,maxR:20+Math.random()*30,life:0});
+      }
+      ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-2,d.y+d.len);
+      ctx.strokeStyle=`rgba(120,170,220,${d.alpha})`;ctx.lineWidth=0.8;ctx.stroke();
+    });
+    ripples=ripples.filter(r=>{
+      r.r+=0.5;r.life+=0.03;
+      if(r.r>r.maxR||r.life>1)return false;
+      ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.3,0,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(100,160,220,${(1-r.life)*0.4})`;ctx.lineWidth=0.5;ctx.stroke();
+      return true;
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+function initRebirthParticles(){
+  const canvas=document.getElementById('rebirthCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<80;i++){
+    particles.push({x:Math.random()*W,y:H*0.4+Math.random()*H*0.6,r:Math.random()*3+0.5,vx:(Math.random()-0.5)*0.5,vy:-Math.random()*0.8-0.3,life:Math.random(),hue:20+Math.random()*40});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.life+=0.005;p.x+=p.vx;p.y+=p.vy;
+      if(p.y<0||p.life>1){p.life=0;p.y=H*0.6+Math.random()*H*0.4;p.x=Math.random()*W;p.vy=-Math.random()*0.8-0.3}
+      const a=Math.sin(p.life*Math.PI)*0.6;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${p.hue},90%,80%,${a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+function initMoveParticles(){
+  const canvas=document.getElementById('moveCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<50;i++){
+    particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+0.5,vx:Math.random()*1.5+0.5,vy:(Math.random()-0.5)*0.3,life:Math.random(),alpha:0});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.life+=0.006;p.x+=p.vx;p.y+=p.vy;
+      if(p.x>W){p.x=0;p.y=Math.random()*H;p.life=0}
+      const a=Math.sin(p.life*Math.PI)*0.35;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(140,180,220,${a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }draw();
+}
+
+// SCROLL OBSERVER
+const observerItems=[
+  {el:document.getElementById('lbl2'),id:'lbl2'},{el:document.getElementById('ttl2'),id:'ttl2'},{el:document.getElementById('sub2'),id:'sub2'},
+  {el:document.getElementById('lbl3'),id:'lbl3'},{el:document.getElementById('ttl3'),id:'ttl3'},{el:document.getElementById('sub3'),id:'sub3'},
+  {el:document.getElementById('lbl4'),id:'lbl4'},{el:document.getElementById('ttl4'),id:'ttl4'},{el:document.getElementById('sub4'),id:'sub4'},
+  {el:document.getElementById('lbl5'),id:'lbl5'},{el:document.getElementById('ttl5'),id:'ttl5'},{el:document.getElementById('sub5'),id:'sub5'},
+  {el:document.getElementById('lbl6'),id:'lbl6'},{el:document.getElementById('ttl6'),id:'ttl6'},{el:document.getElementById('sub6'),id:'sub6'},
+  {el:document.getElementById('lbl7'),id:'lbl7'},{el:document.getElementById('ttl7'),id:'ttl7'},{el:document.getElementById('sub7'),id:'sub7'},
+];
+
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.3});
+observerItems.forEach(item=>{if(item.el)obs.observe(item.el)});
+
+// PROGRESS DOTS
+const dots=document.querySelectorAll('.progress-dot');
+const navItems=document.querySelectorAll('.nav-chapters li');
+const sceneObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const i=scenes.indexOf(e.target);
+      dots.forEach((d,j)=>{d.classList.toggle('active',j===i)});
+      navItems.forEach((n,j)=>{n.classList.toggle('active',j===i)});
+    }
+  });
+},{threshold:0.4});
+scenes.forEach(s=>sceneObs.observe(s));
+
+// PARALLAX
+window.addEventListener('scroll',()=>{
+  const scrollY=window.scrollY;
+  // Hero parallax
+  const heroContent=document.querySelector('#scene1 .scene-content');
+  if(heroContent)heroContent.style.transform=`translateY(${scrollY*0.3}px)`;
+  const clouds1=document.getElementById('clouds1');
+  if(clouds1)clouds1.style.transform=`translateY(${scrollY*0.15}px)`;
+  const clouds2=document.getElementById('clouds2');
+  if(clouds2)clouds2.style.transform=`translateY(${scrollY*0.08}px)`;
+});
+
+// INIT ALL
+initHeroParticles();
+initEvapParticles();
+initCondParticles();
+initStormParticles();
+initRainParticles();
+initRebirthParticles();
+initMoveParticles();
+</script>
+</body>
+</html>
